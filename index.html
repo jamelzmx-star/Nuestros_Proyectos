@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAMELZ - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1A2332 0%, #2D4356 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Patrón de circuitos de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(45, 155, 155, 0.03) 0px, transparent 1px, transparent 50px, rgba(45, 155, 155, 0.03) 51px),
+                repeating-linear-gradient(0deg, rgba(45, 155, 155, 0.03) 0px, transparent 1px, transparent 50px, rgba(45, 155, 155, 0.03) 51px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(45, 155, 155, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 155, 155, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2D9B9B, #3B7D7D);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 15px rgba(45, 155, 155, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #2D9B9B, #F4D6A8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .logo-text p {
+            color: #F4D6A8;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(26, 35, 50, 0.5);
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(45, 155, 155, 0.3);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FF6B4A, #E85D3F);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Project Card */
+        .project-card {
+            background: rgba(45, 155, 155, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 155, 155, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2D9B9B, #FF6B4A);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .project-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(45, 155, 155, 0.5);
+            box-shadow: 0 12px 40px rgba(45, 155, 155, 0.2);
+            background: rgba(45, 155, 155, 0.12);
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .icon-avocado { background: linear-gradient(135deg, #6B8E23, #556B2F); }
+        .icon-rick { background: linear-gradient(135deg, #00B5CC, #44D62C); }
+        .icon-rooster { background: linear-gradient(135deg, #DC143C, #8B0000); }
+        .icon-weight { background: linear-gradient(135deg, #FFD700, #FFA500); }
+
+        .card-content h3 {
+            color: #F4D6A8;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .card-content p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(45, 155, 155, 0.2);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(45, 155, 155, 0.2);
+            color: #2D9B9B;
+            border: 1px solid rgba(45, 155, 155, 0.4);
+        }
+
+        .status-demo {
+            background: rgba(255, 107, 74, 0.2);
+            color: #FF6B4A;
+            border: 1px solid rgba(255, 107, 74, 0.4);
+        }
+
+        .arrow-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 107, 74, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FF6B4A;
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover .arrow-icon {
+            background: #FF6B4A;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: rgba(45, 155, 155, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 155, 155, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(26, 35, 50, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(45, 155, 155, 0.2);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FF6B4A, #2D9B9B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .logo-text h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animación de entrada */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .project-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+        .project-card:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo-icon">🦅</div>
+                <div class="logo-text">
+                    <h1>JAMELZ</h1>
+                    <p>Joint Architecture for Modern Engineering and Logical Zystems</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <span>Administrador</span>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <h2 style="color: #F4D6A8; margin-bottom: 10px;">Panel de Control</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Proyectos Activos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Disponibilidad</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Soporte</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">Innovación</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Card 1: Gestor de Huerto -->
+            <a href="https://jamelzmx-star.github.io/The_Simpsons/" class="project-card">
+                <div class="card-icon icon-weight">🍩</div>
+                <div class="card-content">
+                    <h3>The Simpsons</h3>
+                    <p>Sistema de gestión para administrar y explorar el universo de The Simpsons.</p>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge status-demo">Demo</span>
+                    <div class="arrow-icon">→</div>
+                </div>
+            </a>
+
+            <!-- Card 2: Rick & Morty API -->
+            <a href="https://jamelzmx-star.github.io/React_API_Rick_Morty/#/login" class="project-card">
+                <div class="card-icon icon-rick">🛸</div>
+                <div class="card-content">
+                    <h3>Rick & Morty API</h3>
+                    <p>Explorador interactivo de personajes, episodios y locaciones del multiverso de Rick and Morty.</p>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge status-active">Activo</span>
+                    <div class="arrow-icon">→</div>
+                </div>
+            </a>
+
+            <!-- Card 3: Gestor de Apuestas -->
+            <a href="https://jamelzmx-star.github.io/Calendario_Nopal/#/login" class="project-card">
+                <div class="card-icon icon-avocado">🌵</div>
+                <div class="card-content">
+                    <h3>Gestor de Nopales</h3>
+                    <p>Sistema profesional para administrar la entrega de nopales y optimización de registros.</p>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge status-active">Activo</span>
+                    <div class="arrow-icon">→</div>
+                </div>
+            </a>
+
+            <!-- Card 4: Organizador de Pesos -->
+            <a href="https://jamelzmx-star.github.io/GAME/" class="project-card">
+                <div class="card-icon icon-rooster">🐉</div>
+                <div class="card-content">
+                    <h3>Dragon ball Z game</h3>
+                    <p>Juego interactivo basado en la serie Dragon Ball Z.</p>
+                </div>
+                <div class="card-footer">
+                    <span class="status-badge status-active">Activo</span>
+                    <div class="arrow-icon">→</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
